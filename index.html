@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SearchYard</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #0a0a0a;
+  color: #e5e5e5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: 0.25s ease;
+}
+
+/* LIGHT MODE */
+body.light {
+  background: #f5f5f5;
+  color: #111;
+}
+
+body.light .search-box {
+  background: #ffffff;
+  border: 1px solid #ddd;
+}
+
+body.light .search-box input {
+  color: #111;
+}
+
+body.light .result-url { color: #666; }
+body.light .result-desc { color: #333; }
+body.light .footer { background: #eaeaea; border-top: 1px solid #d0d0d0; }
+
+/* HEADER */
+.header {
+  padding: 16px 26px;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+body.light .header { border-bottom: 1px solid #ddd; }
+
+.logo {
+  color: #ff1a1a;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.logo i { margin-right: 10px; }
+
+/* MAIN */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.search-title {
+  font-size: 44px;
+  font-weight: bold;
+  color: #ff1a1a;
+  margin-bottom: 28px;
+  letter-spacing: 1px;
+}
+
+.search-box {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  background: #141414;
+  border: 1px solid #242424;
+  border-radius: 999px;
+  padding: 14px 20px;
+  gap: 14px;
+  transition: 0.25s ease;
+}
+
+.search-box:focus-within {
+  border-color: #ff1a1a;
+  box-shadow: 0 0 16px rgba(255, 26, 26, 0.35);
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  font-size: 16px;
+}
+
+.search-btn {
+  background: #ff1a1a;
+  border: none;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.search-btn:hover { background: #ff3333; }
+
+/* RESULTS */
+.results {
+  width: 100%;
+  max-width: 850px;
+  margin-top: 40px;
+  display: none;
+}
+
+.result {
+  padding: 18px 0;
+  border-bottom: 1px solid #1c1c1c;
+}
+
+body.light .result { border-bottom: 1px solid #ddd; }
+
+.result a {
+  color: #ff4d4d;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.result a:hover { text-decoration: underline; }
+
+.result-url {
+  color: #9a9a9a;
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.result-desc {
+  color: #cfcfcf;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* SIMPLE FOOTER */
+.footer {
+  border-top: 1px solid #1a1a1a;
+  background: #0f0f0f;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.footer-left {
+  font-size: 13px;
+  color: #888;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pill-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.2s;
+}
+
+.toggle-btn {
+  background: #1f1f1f;
+  color: #ddd;
+}
+
+.toggle-btn:hover { background: #2a2a2a; }
+
+.hide-btn {
+  background: #ff1a1a;
+  color: white;
+}
+
+.hide-btn:hover { background: #ff3333; }
+
+body.light .toggle-btn {
+  background: #ddd;
+  color: #111;
+}
+
+body.light .toggle-btn:hover { background: #ccc; }
+
+.hidden { display: none !important; }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="logo">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    SearchYard
+  </div>
+</div>
+
+<div class="main">
+  <div class="search-title">SearchYard</div>
+
+  <div class="search-box">
+    <i class="fa-solid fa-search"></i>
+    <input id="searchInput" type="text" placeholder="Search anything...">
+    <button class="search-btn" onclick="performSearch()">
+      <i class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+
+  <div id="results" class="results"></div>
+</div>
+
+<footer id="footer" class="footer">
+  <div class="footer-left">
+    © 2026 SearchYard — All rights reserved
+  </div>
+
+  <div class="footer-right">
+
+    <button class="pill-btn toggle-btn" onclick="toggleTheme()">
+      <i class="fa-solid fa-circle-half-stroke"></i>
+      Theme
+    </button>
+
+    <button class="pill-btn hide-btn" onclick="toggleFooter()">
+      <i class="fa-solid fa-chevron-down"></i>
+      Hide
+    </button>
+
+  </div>
+</footer>
+
+<script>
+const resultsEl = document.getElementById("results");
+const inputEl = document.getElementById("searchInput");
+const footerEl = document.getElementById("footer");
+
+inputEl.addEventListener("keydown", e => {
+  if (e.key === "Enter") performSearch();
+});
+
+function performSearch() {
+  const query = inputEl.value.trim();
+  if (!query) return;
+
+  resultsEl.style.display = "block";
+  resultsEl.innerHTML = "";
+
+  const q = query.toLowerCase();
+
+  if (q === "bloxswaps" || q === "bloxswaps.com") {
+    addResult(
+      "BloxSwaps — Official Site",
+      "https://bloxswaps.com",
+      "Visit BloxSwaps for trading, marketplace features, account tools, and platform information."
+    );
+    return;
+  }
+
+  generateFakeResults(query);
+}
+
+function addResult(title, url, desc) {
+  const div = document.createElement("div");
+  div.className = "result";
+
+  div.innerHTML = `
+    <a href="${url}" target="_blank"><i class="fa-solid fa-link"></i> ${title}</a>
+    <div class="result-url">${url}</div>
+    <div class="result-desc">${desc}</div>
+  `;
+
+  resultsEl.appendChild(div);
+}
+
+function generateFakeResults(query) {
+
+  const verbs = [
+    "Learn about",
+    "Complete guide to",
+    "Everything you need to know about",
+    "Best resources for",
+    "Latest news on",
+    "Top tips for",
+    "Professional insights on",
+    "Research overview of",
+    "Beginner guide to",
+    "Expert strategies for"
+  ];
+
+  const domains = [
+    "infohub",
+    "central",
+    "world",
+    "online",
+    "insider",
+    "today",
+    "base",
+    "network",
+    "portal",
+    "guide"
+  ];
+
+  const tlds = [".com", ".net", ".org", ".io", ".co"];
+
+  const descriptions = [
+    "Discover detailed information, resources, and expert explanations.",
+    "Explore insights, tools, and useful knowledge curated for readers.",
+    "Find updated data, trends, and real‑world examples.",
+    "Access research, tutorials, and practical applications.",
+    "Understand key concepts with easy explanations and visuals.",
+    "Browse comprehensive references and deep analysis.",
+    "Explore guides, FAQs, and step‑by‑step instructions.",
+    "Professional content and curated information hub."
+  ];
+
+  const total = 8 + Math.floor(Math.random() * 4);
+
+  for (let i = 0; i < total; i++) {
+
+    const verb = random(verbs);
+    const domain = random(domains);
+    const tld = random(tlds);
+    const desc = random(descriptions);
+
+    const cleanQuery = query.replace(/\s+/g, "-").toLowerCase();
+
+    const title = `${verb} ${query}`;
+    const url = `https://www.${cleanQuery}-${domain}${tld}`;
+
+    addResult(title, url, desc);
+  }
+}
+
+function random(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+
+function toggleFooter() {
+  footerEl.classList.toggle("hidden");
+}
+</script>
+
+</body>
+</html>
